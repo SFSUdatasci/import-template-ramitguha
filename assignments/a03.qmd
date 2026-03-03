@@ -1,0 +1,58 @@
+---
+title: "a03"
+subtitle: "Salmon Count"
+format: html
+author: "Ramit Guha"
+---
+
+```{r}
+library(dplyr)
+library(tidyr)
+library(readr)
+```
+
+**Introduction**
+
+Pacific salmon are ecologically, culturally, and economically vital across Alaska, supporting commercial fisheries, subsistence communities, and entire marine and freshwater ecosystems. Understanding how salmon catch varies among regions helps reveal differences in productivity, fishing pressure, and potential management challenges. By analyzing regional mean catch, we can identify patterns in harvest distribution and generate insights that inform sustainable fisheries management and long-term conservation planning.
+
+```{r}
+catch_original <- read_csv("https://knb.ecoinformatics.org/knb/d1/mn/v2/object/df35b.302.1")
+# Import the salmon catch dataset from the online source and store it as catch_original
+
+mean_region <- catch_original %>%
+    # Start with the original dataset and begin a data transformation pipeline
+
+  select(-All, -notesRegCode) %>% 
+    # Remove the columns named "All" and "notesRegCode"
+
+  mutate(Chinook = if_else(Chinook == "I", "1", Chinook)) %>%
+    # Replace any "I" values in the Chinook column with "1"
+
+  mutate(Chinook = as.numeric(Chinook)) %>% 
+    # Convert the Chinook column from character to numeric
+
+  pivot_longer(-c(Region, Year), 
+               names_to = "species", 
+               values_to = "catch") %>%
+    # Reshape the dataset from wide to long format, keeping Region and Year fixed
+
+  mutate(catch = catch*1000) %>% 
+    # Convert catch values to actual numbers by multiplying by 1000
+
+  group_by(Region) %>% 
+    # Group the data by Region
+
+  summarize(mean_catch = mean(catch)) %>%
+    # Calculate the mean catch for each Region
+
+  arrange(desc(mean_catch))
+  # Sort regions from highest to lowest mean catch
+
+
+head(mean_region)
+# Display the first six rows of the final summarized dataset
+```
+
+**Discussion**
+
+This summarized dataset shows the average salmon catch (in number of fish) for each region across all years and species. The SSE region has the highest mean catch (\~3.18 million), followed by BRB and NSE, while SOP has the lowest average catch (\~1.11 million). Overall, mean catch varies substantially among regions, with SSE harvesting nearly three times more fish on average than SOP.
