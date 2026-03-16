@@ -1,5 +1,7 @@
 ---
 title: "R Practice: Tidy Data and Joins"
+Name: Ramit Guha
+Date: March 16, 2026
 editor: visual
 ---
 
@@ -9,6 +11,10 @@ library(dplyr)
 library(here)
 library(lubridate) # for bonus question
 ```
+
+**Introduction**
+
+This assignment focuses on wrangling and summarizing bird observation data using the tidyverse in R. By manipulating dates, filtering observations to specific parks, and grouping the data by park and month, the analysis explores patterns in bird observations across locations and time. These steps demonstrate how data transformation and summarization can help organize ecological datasets and make them more useful for understanding patterns in biodiversity observations.
 
 ```{r}
 birds <- read_csv("../data/raw/52_pp52_birds_1.csv")
