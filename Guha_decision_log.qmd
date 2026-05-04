@@ -1,0 +1,13 @@
+---
+title: "Decision Log"
+editor: visual
+Author: Ramit Guha
+---
+
+## Decision Log A08
+
+**Decision 1:** I chose to transform my spatial data into **Alaska Albers (EPSG:3338)** before performing the spatial join and creating the static ggplot map. I made this decision because the default geographic coordinate system (latitude/longitude) distorts Alaska’s shape, especially across the dateline. Using Alaska Albers improved the spatial accuracy and ensured that regions aligned correctly during the join, which is important for producing meaningful and interpretable results.
+
+**Decision 2:** When performing the spatial join, I considered how different spatial relationships would affect the results. I relied on an **intersection-based join (similar to `st_intersects`)** rather than requiring features to be completely contained within regions (`st_within`). I made this decision because some features, such as rivers, may cross regional boundaries. Using an intersection approach ensures that these features are included in the analysis instead of being excluded for not falling entirely within a single region.
+
+**Decision 3:** I chose to include a **ggspatial basemap** in my ggplot map to provide geographic context. The basemap helped make the map easier to interpret by showing background features and location reference. However, I evaluated whether it added unnecessary visual clutter, and in this case, it improved readability without overwhelming the data, so I kept it in the final visualization.
