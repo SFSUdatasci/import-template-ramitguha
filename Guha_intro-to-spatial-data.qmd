@@ -15,7 +15,7 @@ library(ggspatial)
 library(dplyr)
 ```
 
-## **Exploring the data using `plot()` and `st_crs()`**
+## **Exploring   the data using `plot()` and `st_crs()`**
 
 ```{r}
 # read in shapefile using read_sf()
