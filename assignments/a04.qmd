@@ -1,0 +1,123 @@
+---
+title: "R Practice: Tidy Data and Joins"
+Name: Ramit Guha
+Date: March 16, 2026
+editor: visual
+---
+
+```{r}
+library(readr)
+library(dplyr)
+library(here)
+library(lubridate) # for bonus question
+```
+
+**Introduction**
+
+This assignment focuses on wrangling and summarizing bird observation data using the tidyverse in R. By manipulating dates, filtering observations to specific parks, and grouping the data by park and month, the analysis explores patterns in bird observations across locations and time. These steps demonstrate how data transformation and summarization can help organize ecological datasets and make them more useful for understanding patterns in biodiversity observations.
+
+```{r}
+birds <- read_csv("../data/raw/52_pp52_birds_1.csv")
+surveys <- read_csv("../data/raw/52_pp52_surveys_1.csv")
+sites <- read_csv("../data/raw/52_pp52_sites_1.csv")
+taxa <- read_csv("../data/raw/52_pp52_taxalist_1.csv")
+```
+
+```{r}
+# read in data from the data directory after manually downloading data 
+library(readr)
+library(here)
+
+bird_observations <- read_csv(here("data/raw/52_pp52_birds_1.csv"))
+surveys           <- read_csv(here("data/raw/52_pp52_surveys_1.csv"))
+sites             <- read_csv(here("data/raw/52_pp52_sites_1.csv"))
+taxalist          <- read_csv(here("data/raw/52_pp52_taxalist_1.csv"))
+```
+
+```{r}
+# returns dimensions of the dataframe by number of rows and number of cols
+dim(bird_observations)
+# returns the top six rows of the dataframe
+head(bird_observations)
+# returns all the columns and some info about the cols
+glimpse(bird_observations)
+# similar to glimpse but returns some summary statistics about the cols
+summary(bird_observations)
+# returns column names 
+names(bird_observations)
+# returns unique values in a column. In this case we can see all the different bird species IDs
+unique(bird_observations$species_id)
+```
+
+```{r}
+birds_subset <- bird_observations %>% 
+  filter(species_id %in% c("BHCO", "RWBL")) %>% 
+  filter(site_id %in% c("LI-W", "NU-C"))
+```
+
+```{r}
+# syntax using pipe
+birds_full <- birds_subset %>% 
+  full_join(y = sites, by = "site_id")
+
+# syntax without pipe
+birds_full <- full_join(x = birds_subset, y = sites, by = "site_id")
+```
+
+```{r}
+# syntax using pipe
+birds_inner_left <- birds_subset %>% 
+  left_join(y = taxalist, by = "species_id")
+
+# syntax without pipe
+birds_inner_left <- left_join(x = birds_subset, y = taxalist, by = "species_id")
+```
+
+```{r}
+bird_observations <- bird_observations %>% 
+  rename(bird_obs_notes = notes)
+bird_obs_subset <- bird_observations %>% 
+  full_join(y = taxalist, by = "species_id") %>% 
+  full_join(y = sites, by = "site_id") %>% 
+  full_join(y = surveys, by = c("site_id", "survey_id")) %>%  
+  select(survey_date, common_name, park_name, bird_count, observer)
+```
+
+```{r}
+unique(bird_obs_subset$observer)
+bird_obs_subset <- bird_obs_subset %>% 
+  mutate(observer = if_else(condition = observer == "Josh Burns", 
+                            true = "J. Burns", 
+                            false = observer))
+
+unique(bird_obs_subset$observer)
+```
+
+```{r}
+library(tidyverse)
+library(lubridate)
+
+birds_by_park_month <- bird_obs_subset %>%
+  # 1) add survey_month (month number) and convert to factor
+  mutate(
+    survey_month = month(survey_date),
+    survey_month = factor(survey_month)
+  ) %>%
+  # 2) move survey_month right after survey_date
+  relocate(survey_month, .after = survey_date) %>%
+  # 3) keep only these parks
+  filter(park_name %in% c("Lindo", "Orme", "Palomino", "Sonrisa")) %>%
+  # 4) total birds by park + month
+  group_by(park_name, survey_month) %>%
+  summarize(
+    total_birds = sum(bird_count, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  arrange(park_name, survey_month)
+
+birds_by_park_month
+```
+
+**Summary**
+
+This table summarizes the total number of birds observed in each park for each month. The output looks reasonable because it returns one row per park-month combination. One improvement would be to also include the number of surveys per park-month and compute birds-per-survey, since parks may differ in how often they were surveyed.
