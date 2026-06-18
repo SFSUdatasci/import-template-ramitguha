@@ -1,0 +1,56 @@
+---
+title: "a02"
+format: html
+---
+
+# Introduction
+
+In this assignment, I examine the dataset `BGchem2008data.csv` to determine whether it is tidy. Tidy data has one variable per column, one observation per row, and one value per cell. I also assess whether the dataset contains a primary key (a unique identifier for each observation) and whether it includes any foreign keys that link to other tables.
+
+```{r}
+library(tidyverse)
+
+df <- readr::read_csv("../data/raw/BGchem2008data.csv",
+                      show_col_types = FALSE)
+
+glimpse(df)
+head(df, 10)
+```
+
+# Analysis
+
+## Is the data tidy?
+
+From the structure printed above, each column represents a single measured variable (e.g., CTD_Depth, CTD_Salinity, NO3, NO2, NH4, TA, O2, etc.). Each row appears to represent one sampling observation at a particular depth/location. There are no obvious columns that contain multiple values in a single cell, and the dataset is not in a wide repeated-measures format.
+
+Therefore, the dataset largely follows tidy data principles:
+
+-   Each variable has its own column.
+
+-   Each row corresponds to one observation.
+
+-   Each cell contains a single value.
+
+## Primary Key
+
+```{r}
+n_rows <- nrow(df)
+
+key_check <- tibble(
+  column = names(df),
+  n_unique = map_int(df, n_distinct),
+  is_unique = (n_unique == n_rows)
+)
+
+key_check |> filter(is_unique)
+```
+
+If no column appears above, then there is no single-column primary key. A composite key (such as station + depth + date, if available) would likely be required to uniquely identify observations.
+
+## Foreign Keys
+
+Foreign keys link this dataset to another table. Since this project contains only one dataset and no additional relational tables, there are no explicit foreign keys.
+
+# Conclusion
+
+The dataset `BGchem2008data.csv` is largely tidy. Each column represents a single chemical or physical measurement, and each row represents one sampling observation. There are no obvious structural violations of tidy data principles. The dataset does not appear to have a single-column primary key and likely requires a composite key. It also does not contain foreign keys because it is not linked to additional tables.

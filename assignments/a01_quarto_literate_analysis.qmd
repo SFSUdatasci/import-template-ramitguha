@@ -8,25 +8,49 @@ format:
 execute:
   warning: false
   message: false
+editor: 
+  markdown: 
+    wrap: 72
 ---
 
 # Introduction
 
-This Quarto document follows the **Section 5.7 practice exercise** from coreR *Session 05 (Literate Analysis with Quarto)*: building a simple **prose + code** analysis using real seawater chemistry data (`BGchem2008data.csv`).\
+This Quarto document follows the **Section 5.7 practice exercise** from
+coreR *Session 05 (Literate Analysis with Quarto)*: building a simple
+**prose + code** analysis using real seawater chemistry data
+(`BGchem2008data.csv`).\
 Source: <https://learning.nceas.ucsb.edu/2024-10-coreR/session_05.html>
 
 ## About the data
 
-The seawater chemistry dataset used here is `BGchem2008data.csv` (downloaded previously in the course).
+Using the North Pole Environmental Observatory bottle chemistry data, we
+calculated a mean nitrogen-to-phosphate (N:P) ratio of
+approximately 6.2, based on average concentrations of nitrate, nitrite,
+ammonium, and phosphate. This value is substantially lower than the
+canonical Redfield ratio of 16:1 that is often observed in balanced
+marine phytoplankton growth. A reduced N:P ratio suggests that nitrogen
+may be relatively limiting in these Arctic ocean samples, which is
+consistent with high-latitude marine environments where nutrient
+dynamics are influenced by low temperatures, seasonal ice cover, and
+limited biological productivity. These results highlight how regional
+oceanographic conditions can lead to deviations from global average
+nutrient ratios.
+
+The seawater chemistry dataset used here is `BGchem2008data.csv`
+(downloaded previously in the course).
 
 -   Date downloaded: August 8, 2025
--   Download source: <https://arcticdata.io/metacat/d1/mn/v2/object/urn%3Auuid%3A35ad7624-b159-4e29-a700-0c0770419941>
+-   Download source:
+    <https://arcticdata.io/metacat/d1/mn/v2/object/urn%3Auuid%3A35ad7624-b159-4e29-a700-0c0770419941>
 
-You will explore the nitrogen to phosphate ratio, which indicates the health of the ocean ecosystem. <https://beal-agulhas.earth.miami.edu/teaching/courses/lecture-five/index.html>
+You will explore the nitrogen to phosphate ratio, which indicates the
+health of the ocean ecosystem.
+<https://beal-agulhas.earth.miami.edu/teaching/courses/lecture-five/index.html>
 
 ## Setup
 
-Best practice: put all `library()` calls in one chunk near the top so collaborators can see what packages are required.
+Best practice: put all `library()` calls in one chunk near the top so
+collaborators can see what packages are required.
 
 ```{r}
 library(here)
@@ -35,9 +59,12 @@ library(readr)
 
 # Read in the data
 
-Quarto runs R in the same way as a script: objects only exist after the chunks that create them have been run.
+Quarto runs R in the same way as a script: objects only exist after the
+chunks that create them have been run.
 
-Using `here()` is a convenient way to build paths relative to your project root (e.g., your `.qmd` might live in `scripts/` while data lives in `data/`).
+Using `here()` is a convenient way to build paths relative to your
+project root (e.g., your `.qmd` might live in `scripts/` while data
+lives in `data/`).
 
 ```{r}
 bg_chem <- read_csv(here::here("data", "BGchem2008data.csv"))
@@ -55,11 +82,14 @@ bg_chem <- read_csv(here::here("data", "BGchem2008data.csv"))
 
 # Analysis
 
-As the “analysis”, we’ll calculate a few simple summary statistics and examine how the nitrogen:phosphate values compare to the **Redfield ratio** concept.
+As the “analysis”, we’ll calculate a few simple summary statistics and
+examine how the nitrogen:phosphate values compare to the **Redfield
+ratio** concept.
 
 ## Calculate summary statistics
 
-Compute mean nutrient values (using `na.rm = TRUE` so missing values don’t break the calculation).
+Compute mean nutrient values (using `na.rm = TRUE` so missing values
+don’t break the calculation).
 
 ```{r}
 nitrate <- mean(bg_chem$NO3, na.rm = TRUE)
@@ -81,7 +111,8 @@ The Redfield ratio for this dataset is approximately: `r round(ratio)`
 
 ## Plot Redfield ratio measurements
 
-Finally, create a simple base R plot that shows the relationship between phosphate and the total nitrogen components.
+Finally, create a simple base R plot that shows the relationship between
+phosphate and the total nitrogen components.
 
 ```{r}
 plot(
@@ -93,14 +124,35 @@ plot(
 )
 ```
 
+The plot shows a positive relationship between phosphate (P)
+concentration and total dissolved inorganic nitrogen (the sum of
+nitrate, nitrite, and ammonium) in the ocean water samples. As phosphate
+concentrations increase, total nitrogen generally increases as well,
+indicating that these nutrients tend to covary across the sampled sites.
+However, the slope of this relationship appears shallower than what
+would be expected under the canonical Redfield ratio of 16:1, which is
+consistent with the relatively low mean N:P ratio (≈ 6.2) calculated for
+this data set. This pattern suggests that nitrogen is comparatively
+depleted relative to phosphate in these Arctic samples, potentially
+reflecting regional nutrient limitation and biogeochemical conditions.
+
 # Conclusion
 
 In this mini-analysis, we:
 
 -   Loaded packages in a dedicated setup chunk
--   Read in `BGchem2008data.csv` using a project-root-relative path (`here()`)
+-   Read in `BGchem2008data.csv` using a project-root-relative path
+    (`here()`)
 -   Calculated simple nutrient means
 -   Computed a mean nitrogen:phosphate ratio
 -   Created a basic plot relating total nitrogen to phosphate
 
-This is the core idea of **literate analysis**: combine narrative and code in one document so the workflow is easier to understand and reproduce.
+This is the core idea of **literate analysis**: combine narrative and
+code in one document so the workflow is easier to understand and
+reproduce.
+
+getwd() here::here() list.files() list.files("data")
+file.exists(here::here("data", "BGchem2008data.csv")) here::here("data",
+"BGchem2008data.csv")
+
+list.files("data") file.exists(here::here("data", "BGchem2008data.csv"))

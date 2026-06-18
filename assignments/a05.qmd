@@ -1,0 +1,148 @@
+---
+title: "a05"
+Name: "Ramit Guha"
+Date: "March 26"
+format: html
+---
+
+```{r}
+library(readr)
+library(dplyr)
+library(tidyr)
+library(forcats) # makes working with factors easier
+library(ggplot2)
+library(leaflet) # interactive maps
+library(DT) # interactive tables
+library(scales) # scale functions for visualization
+library(janitor) # expedite cleaning and exploring data
+library(viridis) # colorblind friendly color palette
+```
+
+**Introduction**
+
+This dataset provides observations of human activities collected during monitoring runs across restoration sites in the Sacramento–San Joaquin Delta. Understanding how people use these waterways and surrounding landscapes is important because ecological restoration can influence recreation, access, and other human uses of the environment. By examining patterns of activity across different restoration areas, this analysis helps provide insight into how restoration efforts interact with human behavior and land use in the Delta.
+
+**Favorite Plot**
+
+```{r}
+# read in data from the data directory after manually downloading data 
+delta_visits_raw <- read_csv("../data/raw/a05data.csv")
+```
+
+```{r}
+delta_visits <- delta_visits_raw %>% 
+    janitor::clean_names()
+
+colnames(delta_visits)
+```
+
+```{r}
+visits_long <- delta_visits %>% 
+    pivot_longer(cols = c(sm_boat, med_boat, lrg_boat, bank_angler, scientist, cars),
+                 names_to = "visitor_type",
+                 values_to = "quantity") %>%
+    rename(restore_loc = eco_restore_approximate_location) %>% 
+    select(-notes)
+
+## Checking the outcome
+head(visits_long)
+```
+
+```{r}
+daily_visits_loc <- visits_long %>%
+    group_by(restore_loc, date, visitor_type) %>% 
+    summarise(daily_visits = sum(quantity))
+    
+head(daily_visits_loc)
+```
+
+```{r}
+daily_visits_totals <- daily_visits_loc %>% 
+    group_by(restore_loc) %>%
+    mutate(n = sum(daily_visits)) %>% 
+    ungroup() %>%
+    mutate(restore_loc = fct_reorder(restore_loc, n))
+
+head(daily_visits_totals)
+```
+
+```{r}
+# Create a plot object called facet_plot using the dataset daily_visits_totals
+facet_plot <- ggplot(data = daily_visits_totals,
+       
+       # Map visitor_type to the x-axis, daily_visits to the y-axis, and color bars by visitor_type
+       aes(x = visitor_type, y = daily_visits,
+           fill = visitor_type)) +
+    
+    # Create bar columns representing the number of visits
+    geom_col() +
+    
+    # Split the plot into multiple panels by restoration location
+    facet_wrap(~restore_loc,
+               
+               # Allow each panel to have its own y-axis scale
+               scales = "free_y",
+               
+               # Arrange the panels in 5 columns
+               ncol = 5,
+               
+               # Arrange the panels in 2 rows
+               nrow = 2) +
+    
+    # Apply a colorblind-friendly viridis color palette to the fill colors
+    scale_fill_viridis_d() +
+    
+    # Add axis labels, title, and subtitle to the plot
+    labs(x = "Type of visitor",
+         y = "Number of Visits",
+         title = "Total Number of Visits to Delta Restoration Areas",
+         subtitle = "Sum of all visits during study period") +
+    
+    # Apply a clean black-and-white theme to the plot
+    theme_bw() +
+    
+    # Customize theme elements such as legend position and remove x-axis text/ticks
+    theme(legend.position = "bottom",
+          axis.ticks.x = element_blank(),
+          axis.text.x = element_blank())
+
+# Display the plot object
+facet_plot
+```
+
+**Favorite Map**
+
+```{r}
+locations <- visits_long %>%
+    distinct(restore_loc, .keep_all = TRUE) %>%
+    select(restore_loc, latitude, longitude)
+
+head(locations)
+```
+
+```{r}
+# Create an interactive Leaflet map using the dataset called locations
+leaflet(locations) %>%
+
+    # Add the default OpenStreetMap map tiles as the base layer
+    addTiles() %>%
+
+    # Add markers to the map for each observation in the dataset
+    addMarkers(
+        
+        # Use the longitude column for the marker's horizontal position
+        lng = ~ longitude,
+        
+        # Use the latitude column for the marker's vertical position
+        lat = ~ latitude,
+        
+        # Show the restoration location name when a marker is clicked
+        popup = ~ restore_loc
+    )
+```
+
+**Discussion**
+
+The map shows that observations of human activity were distributed across multiple restoration sites throughout the Sacramento–San Joaquin Delta, indicating that these areas experience a range of human uses. The spatial distribution of points suggests that monitoring occurred across both central waterways and surrounding restoration tracts, providing a snapshot of how people interact with these environments during the study period.
+
+The bar plots further illustrate differences in visitation patterns across restoration locations and visitor types. Boat-based visitors, particularly medium boats, appear to account for a large proportion of visits at several sites such as Prospect and Grizzly Bay, suggesting that boating is a common activity in these restored areas. In contrast, some locations show higher counts of cars or bank anglers, indicating that certain sites may be more accessible from land. Overall, the results highlight that human use of Delta restoration areas varies by site and visitor type, reflecting differences in accessibility, recreation opportunities, and local landscape features.
